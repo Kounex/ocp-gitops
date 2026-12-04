@@ -9,6 +9,7 @@ before touching the VM. Read current versions live (`o get clusterversion`,
 `o get csv -A`); this file does not track them.
 
 ## Rules
+<!-- [doc:removing-apps] -->
 
 - **This repo is public, and stays public.** Nothing secret goes in here: no
   passwords, tokens, JWT secrets, DSNs with credentials, or private notes.
@@ -192,6 +193,7 @@ CPU-only OpenShift AI + Lightspeed showcase. Detail and reasons:
   log for the CSV, then delete the stuck middle CSV.
 
 ## Not in Git
+<!-- [doc:not-in-git] -->
 
 Cluster state that this repo does not describe:
 

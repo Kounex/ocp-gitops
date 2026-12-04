@@ -1,6 +1,6 @@
 # Push to the workspace's ntfy topic when a sync fails or an app turns
 # Degraded or Missing. The topic name is the secret: key ntfyTopic in
-# Secret argocd-notifications-secret, set by hand (not in Git), see AGENTS.md.
+# Secret argocd-notifications-secret, set by hand (not in Git): [doc:not-in-git].
 # Only these keys are ours; the operator owns the default templates/triggers.
 apiVersion: argoproj.io/v1alpha1
 kind: NotificationsConfiguration

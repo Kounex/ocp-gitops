@@ -1,8 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-# One line per app. Removing a line deletes that app from the cluster
-# (see AGENTS.md "Disabling an app").
+# One line per app. Removing a line deletes that app from the cluster,
+# PVCs included (workload apps carry the resources-finalizer).
+# More: [doc:removing-apps].
 resources:
   - ctfd
   - it-tools
