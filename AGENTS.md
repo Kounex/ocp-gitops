@@ -26,7 +26,7 @@ before touching the VM. Read current versions live (`o get clusterversion`,
   exception (digest-only pins, see "AI lab").
 - **CTFd rollout policy (owner, 2026-11-20):** playground (`prod`,
   `ctfd-app`) is the maintained instance and holds the completed-event living
-  snapshot. CTFd image updates (Renovate proposes them) need review and a test
+  snapshot. CTFd changes (Renovate proposes image updates) need review and a test
   there. Deploy tested releases to playground only, preserving stored event
   data, exact image pins and resources; verify Argo and site version. No
   rehearsal is active; the old workshop is no rollout or promotion target.
