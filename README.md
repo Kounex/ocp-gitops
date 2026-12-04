@@ -11,12 +11,12 @@ Agents and anyone operating the cluster: read [AGENTS.md](AGENTS.md) first.
 | Path | What |
 |---|---|
 | `_init/` | One-time bootstrap: the OpenShift GitOps operator Subscription and cluster-wide rights for the Argo controller. |
-| `cluster/` | One-time bootstrap: the three `bootstrap-*` Applications. |
+| `cluster/` | One-time bootstrap: the three `bootstrap-*` Applications. `event/` is the retired workshop cluster ([README](cluster/event/README.md)). |
 | `environment/` | AppProjects and the three "manager" Applications that read `manifests/`. |
-| `manifests/operators/` | Operator Subscriptions (cert-manager, External Secrets, LVM Storage, OpenShift AI, OpenShift Lightspeed) and an [additional AI lab catalog](manifests/operators/redhat-ai-catalog/README.md). |
-| `manifests/configs/` | Cluster configuration: OAuth and login page, certificates, Argo CD itself, secret store, storage, Cloudflare Tunnel, and the AI lab (OpenShift AI platform, Lightspeed, the CPU model showcase). |
-| `manifests/apps/` | Workloads: IT-Tools, [CTFd](manifests/apps/ctfd/README.md). |
-| `tools/` | Manifest validation (also run in CI) and the off-cluster backup job. |
+| `manifests/operators/` | Operator Subscriptions: `external-secrets` (Red Hat ESO, `stable-v1`), `cert-manager` (Red Hat), `lvm-storage` (channel follows the OpenShift minor), `openshift-ai` (`rhods-operator`, channel `beta`, from the [additional AI lab catalog](manifests/operators/redhat-ai-catalog/README.md) `redhat-ai-catalog`: a v4.22 catalog next to the default v5.0 ones, installs no operator), `lightspeed` (`lightspeed-operator`, channel `stable`). |
+| `manifests/configs/` | Cluster configuration: `external-secrets` (ExternalSecretsConfig + Doppler store), `oauth` (htpasswd IdP + login pages built from `apps/login-theme/*.html`), `gitops` (ArgoCD CR, GitopsService, ntfy notifications), `cert-manager` (Let's Encrypt via Cloudflare DNS, API + wildcard certs), `lvm-storage`, `cloudflared` (Cloudflare Tunnel `ocp`, rules in `apps/config.yaml`), and the AI lab: `openshift-ai` (DSCI, DataScienceCluster, dashboard config, CPU hardware profile, llama.cpp runtime template, model catalog, CPU admission policy), `lightspeed` (OLSConfig, thread policy), `ai-showcase` (the CPU model showcase, see [docs/ai-lab.md](docs/ai-lab.md)). |
+| `manifests/apps/` | Workloads: `it-tools`, [`ctfd`](manifests/apps/ctfd/README.md) (`otq.apps.ocp.kounex.com`, Open Tech Quest frontend/plugin on CTFd + MariaDB + Redis). |
+| `tools/` | Manifest validation (also run in CI). |
 
 ## Bootstrap a fresh cluster
 
