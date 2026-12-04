@@ -75,6 +75,9 @@ before touching the VM. Read current versions live (`o get clusterversion`,
   [redhat-ai-catalog](manifests/operators/redhat-ai-catalog/README.md).
 - `docs/private/` (local only): `audit-2026-10-22.md` (its status table says
   what was done), `ai-lab.md` (origin and replay notes).
+- Fleet board: every app on the cluster has an entry in
+  `~/agent/it-env/catalog/fleet.json` with `"runs_in": "ocp"`, which nests it
+  under the OpenShift card. Add one with each new app, remove it with the app.
 - Fleet fit (updates; when a new project belongs here, not on the NAS or
   Hetzner): `~/agent/it-env/docs/version-management.md`, `new-project.md`.
 
