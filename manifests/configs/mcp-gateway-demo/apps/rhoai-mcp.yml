@@ -123,6 +123,11 @@ spec:
       - name: MODEL_CATALOG_CA_BUNDLE
         value: /etc/pki/service-ca/service-ca.crt
     storage:
+      - path: /tmp
+        permissions: ReadWrite
+        source:
+          type: EmptyDir
+          emptyDir: {}
       - path: /etc/pki/service-ca
         permissions: ReadOnly
         source:
