@@ -6,7 +6,6 @@ resources:
   - mcp-extension.yml
   - openshift-mcp-registration.yml
   - rhoai-mcp.yml
-  - rhoai-mcp-catalog.yml
 
 generatorOptions:
   disableNameSuffixHash: true
