@@ -15,6 +15,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: '140'
 data:
+  MODEL_CATALOG_CA_BUNDLE: /etc/pki/service-ca/service-ca.crt
   RHOAI_MCP_TRANSPORT: streamable-http
   RHOAI_MCP_HOST: 0.0.0.0
   RHOAI_MCP_PORT: '8000'

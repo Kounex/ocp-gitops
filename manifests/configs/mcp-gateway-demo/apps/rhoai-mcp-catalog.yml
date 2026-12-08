@@ -1,0 +1,82 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcp-catalog-sources
+  namespace: rhoai-model-registries
+  annotations:
+    argocd.argoproj.io/sync-wave: '145'
+data:
+  sources.yaml: |
+    mcp_catalogs:
+      - name: MCP demo
+        id: mcp_demo
+        type: yaml
+        enabled: true
+        properties:
+          yamlCatalogPath: rhoai-mcp-demo.yaml
+  rhoai-mcp-demo.yaml: |
+    source: MCP demo
+    mcp_servers:
+      - name: com.kounex/openshift-ai-mcp-demo
+        display_name: OpenShift AI MCP (demo)
+        provider: Red Hat
+        version: 0.1.1
+        description: OpenShift AI MCP server configured for the mcp-demo project. Use openshift-ai-mcp-live as the deployment name.
+        repositoryUrl: https://github.com/opendatahub-io/rhoai-mcp
+        transports: [streamable-http]
+        deploymentMode: local
+        artifacts:
+          - uri: oci://registry.redhat.io/rhoai/odh-rhoai-mcp-rhel9@sha256:add078eff3e3b8c8b81ee810979de100994cc9d94c9943df41012a8ed06e3697
+        tools:
+          - name: recommend_model
+            description: Recommend models and accelerator configurations using Model Catalog benchmarks.
+            accessType: read_only
+        runtimeMetadata:
+          defaultArgs: [--transport, streamable-http]
+          defaultPort: 8000
+          mcpPath: /mcp
+          capabilities:
+            requiresFileSystem: true
+          storage:
+            - path: /tmp
+              permissions: ReadWrite
+              source:
+                type: EmptyDir
+                emptyDir: {}
+          prerequisites:
+            serviceAccount:
+              required: true
+              suggestedName: rhoai-mcp
+            configMaps:
+              - name: rhoai-mcp-config
+                keys:
+                  - key: MODEL_CATALOG_CA_BUNDLE
+                    envVarName: MODEL_CATALOG_CA_BUNDLE
+                  - key: RHOAI_MCP_TRANSPORT
+                    envVarName: RHOAI_MCP_TRANSPORT
+                  - key: RHOAI_MCP_HOST
+                    envVarName: RHOAI_MCP_HOST
+                  - key: RHOAI_MCP_PORT
+                    envVarName: RHOAI_MCP_PORT
+                  - key: RHOAI_MCP_AUTH_MODE
+                    envVarName: RHOAI_MCP_AUTH_MODE
+                  - key: RHOAI_MCP_LOG_LEVEL
+                    envVarName: RHOAI_MCP_LOG_LEVEL
+                  - key: RHOAI_MCP_READ_ONLY_MODE
+                    envVarName: RHOAI_MCP_READ_ONLY_MODE
+                  - key: RHOAI_MCP_ENABLE_DANGEROUS_OPERATIONS
+                    envVarName: RHOAI_MCP_ENABLE_DANGEROUS_OPERATIONS
+                  - key: RHOAI_MCP_OIDC_ENABLED
+                    envVarName: RHOAI_MCP_OIDC_ENABLED
+                  - key: RHOAI_MCP_OIDC_TOKEN_MODE
+                    envVarName: RHOAI_MCP_OIDC_TOKEN_MODE
+                  - key: RHOAI_MCP_OIDC_KUBE_AUTH_STRATEGY
+                    envVarName: RHOAI_MCP_OIDC_KUBE_AUTH_STRATEGY
+                  - key: RHOAI_MCP_PLANNER_MODEL_CATALOG_URL
+                    envVarName: RHOAI_MCP_PLANNER_MODEL_CATALOG_URL
+              - name: rhoai-mcp-service-ca
+                mountAsFile: true
+                mountPath: /etc/pki/service-ca
+                keys:
+                  - key: service-ca.crt
+                    required: true
