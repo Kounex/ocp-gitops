@@ -5,3 +5,4 @@ resources:
   - cpu-threads.yml
   - external-secret.yml
   - olsconfig.yml
+  - mcp-rehearsal-reader.yml
