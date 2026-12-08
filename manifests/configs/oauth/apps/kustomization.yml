@@ -11,16 +11,16 @@ resources:
 generatorOptions:
   disableNameSuffixHash: true
   annotations:
-    argocd.argoproj.io/sync-wave: '150'
+    argocd.argoproj.io/sync-wave: '149'
     argocd.argoproj.io/compare-options: IgnoreExtraneous
     argocd.argoproj.io/sync-options: ServerSideApply=true
 
 secretGenerator:
-  - name: login-template
+  - name: login-template-v2
     namespace: openshift-config
     files:
       - login.html=login-theme/login.html
-  - name: provider-template
+  - name: provider-template-v2
     namespace: openshift-config
     files:
       - providers.html=login-theme/providers.html

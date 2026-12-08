@@ -15,6 +15,6 @@ spec:
           name: htpasswd
   templates:
     login:
-      name: login-template
+      name: login-template-v2
     providerSelection:
-      name: provider-template
+      name: provider-template-v2
