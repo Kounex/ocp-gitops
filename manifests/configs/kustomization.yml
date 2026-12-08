@@ -11,3 +11,4 @@ resources:
   - openshift-ai
   - lightspeed
   - ai-showcase
+  - mcp-gateway-demo

@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mcp-gateway-demo-app
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: '100'
+spec:
+  project: configs
+  source:
+    path: manifests/configs/mcp-gateway-demo/apps
+    repoURL: https://github.com/Kounex/ocp-gitops.git
+    targetRevision: main
+  destination:
+    namespace: mcp-demo
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
