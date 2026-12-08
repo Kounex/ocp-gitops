@@ -100,6 +100,7 @@ metadata:
   namespace: mcp-demo
   annotations:
     argocd.argoproj.io/sync-wave: '150'
+    argocd.argoproj.io/sync-options: Prune=false
     mcp.opendatahub.io/catalog-server: com.redhat/rhoai-mcp-server
     mcp.opendatahub.io/display-name: openshift-ai-mcp
 spec:
