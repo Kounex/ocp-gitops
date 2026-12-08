@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: connectivity-link-console-plugin
+  namespace: openshift-operators
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: connectivity-link-console-plugin
+rules:
+  - apiGroups: [operator.openshift.io]
+    resources: [consoles]
+    resourceNames: [cluster]
+    verbs: [get, patch]
+  - apiGroups: [console.openshift.io]
+    resources: [consoleplugins]
+    resourceNames: [kuadrant-console-plugin]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: connectivity-link-console-plugin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: connectivity-link-console-plugin
+subjects:
+  - kind: ServiceAccount
+    name: connectivity-link-console-plugin
+    namespace: openshift-operators
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: enable-connectivity-link-console-plugin
+  namespace: openshift-operators
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  activeDeadlineSeconds: 240
+  backoffLimit: 4
+  template:
+    spec:
+      serviceAccountName: connectivity-link-console-plugin
+      restartPolicy: Never
+      containers:
+        - name: enable-plugin
+          image: quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:74e57568b3a1bcf36a85f5cef0861bc979fb86fd457710d31edc8e61d86ee02f
+          resources:
+            requests:
+              cpu: 10m
+              memory: 24Mi
+            limits:
+              memory: 96Mi
+          command:
+            - /bin/bash
+            - -ec
+            - |
+              oc --request-timeout=12s get consoleplugin kuadrant-console-plugin -o name
+              console_state="$(oc --request-timeout=12s get consoles.operator.openshift.io cluster \
+                -o go-template='{{.metadata.resourceVersion}}{{range .spec.plugins}}{{" "}}{{.}}{{end}}')"
+              case " $console_state " in
+                *" kuadrant-console-plugin "*) exit 0 ;;
+              esac
+
+              # OpenShift stores the plugin list atomically. Append with a
+              # version check to preserve plugins enabled by other operators.
+              version="${console_state%% *}"
+              if [[ "$version" == "$console_state" ]]; then
+                change='{"op":"add","path":"/spec/plugins","value":["kuadrant-console-plugin"]}'
+              else
+                change='{"op":"add","path":"/spec/plugins/-","value":"kuadrant-console-plugin"}'
+              fi
+              printf -v patch '[{"op":"test","path":"/metadata/resourceVersion","value":"%s"},%s]' "$version" "$change"
+              oc --request-timeout=12s patch consoles.operator.openshift.io cluster --type=json --patch="$patch"
