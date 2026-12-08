@@ -1,0 +1,29 @@
+apiVersion: mlflow.opendatahub.io/v1
+kind: MLflow
+metadata:
+  name: mlflow
+  annotations:
+    argocd.argoproj.io/sync-wave: '140'
+    argocd.argoproj.io/sync-options: Prune=false,SkipDryRunOnMissingResource=true
+spec:
+  replicas: 1
+  backendStoreUri: sqlite:////mlflow/mlflow.db
+  artifactsDestination: file:///mlflow/artifacts
+  serveArtifacts: true
+  storage:
+    accessModes:
+      - ReadWriteOnce
+    storageClassName: lvms-vg1
+    resources:
+      requests:
+        storage: 10Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 768Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  workspaceLabelSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: showcase-app

@@ -5,6 +5,7 @@ resources:
   - cpu-reservations.yml
   - dsc-initialization.yml
   - data-science-cluster.yml
+  - mlflow.yml
   - dashboard-config.yml
   - hardware-profile.yml
   - runtime-template.yml

@@ -39,6 +39,18 @@ creation, and `showcase-lightspeed-cpu-threads` limits Lightspeed's threads.
 Removing them pushes requests past the CPU budget on the next pod restart.
 Subscriptions and OLSConfig also carry small requests.
 
+## MLflow
+
+`openshift-ai-app` enables the MLflow operator in `default-dsc` and owns the
+cluster-scoped `MLflow/mlflow` resource. The operator runs one tracking-server
+replica in `redhat-ods-applications`, with SQLite on a 10 GiB `lvms-vg1` volume.
+This demo exposes only the `showcase-app` workspace and uses the existing
+authenticated OpenShift AI gateway. The tracking server serves artifacts from
+the same volume.
+
+Verify the operator, server and bound volume before the demo. In the OpenShift
+AI dashboard, open **Applications → MLflow** and select `showcase-app`.
+
 ## InferenceService
 
 Editing the InferenceService restarts the model: KServe copies its annotations
