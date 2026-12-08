@@ -5,6 +5,7 @@ resources:
   - redhat-ai-catalog
   - external-secrets
   - cert-manager
+  - connectivity-link
   - lvm-storage
   - openshift-ai
   - lightspeed
