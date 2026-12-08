@@ -88,65 +88,13 @@ spec:
               kubernetes.io/metadata.name: mcp-demo
           podSelector:
             matchLabels:
-              mcp.opendatahub.io/demo-server: rhoai-mcp
+              app: mcp-server
+            matchExpressions:
+              - key: mcp-server
+                operator: In
+                values:
+                  - openshift-ai-mcp
+                  - openshift-ai-mcp-live
       ports:
         - protocol: TCP
           port: 8443
----
-apiVersion: mcp.x-k8s.io/v1alpha1
-kind: MCPServer
-metadata:
-  name: openshift-ai-mcp
-  namespace: mcp-demo
-  annotations:
-    argocd.argoproj.io/sync-wave: '150'
-    argocd.argoproj.io/sync-options: Prune=false
-    mcp.opendatahub.io/catalog-server: com.redhat/rhoai-mcp-server
-    mcp.opendatahub.io/display-name: openshift-ai-mcp
-spec:
-  extraLabels:
-    mcp.opendatahub.io/demo-server: rhoai-mcp
-  source:
-    type: ContainerImage
-    containerImage:
-      # RHOAI MCP image listed by rhods-operator.3.6.0-ea.2.
-      ref: registry.redhat.io/rhoai/odh-rhoai-mcp-rhel9@sha256:add078eff3e3b8c8b81ee810979de100994cc9d94c9943df41012a8ed06e3697
-  config:
-    port: 8000
-    path: /mcp
-    arguments:
-      - --transport
-      - streamable-http
-    envFrom:
-      - configMapRef:
-          name: rhoai-mcp-config
-    env:
-      - name: MODEL_CATALOG_CA_BUNDLE
-        value: /etc/pki/service-ca/service-ca.crt
-    storage:
-      - path: /tmp
-        permissions: ReadWrite
-        source:
-          type: EmptyDir
-          emptyDir: {}
-      - path: /etc/pki/service-ca
-        permissions: ReadOnly
-        source:
-          type: ConfigMap
-          configMap:
-            name: rhoai-mcp-service-ca
-  runtime:
-    resources:
-      requests:
-        cpu: 100m
-        memory: 256Mi
-      limits:
-        cpu: 500m
-        memory: 1Gi
-    security:
-      serviceAccountName: rhoai-mcp
-    health:
-      readinessProbe:
-        httpGet:
-          path: /health
-          port: 8000
