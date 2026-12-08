@@ -16,8 +16,6 @@ metadata:
     argocd.argoproj.io/sync-wave: '140'
 data:
   MODEL_CATALOG_CA_BUNDLE: /etc/pki/service-ca/service-ca.crt
-  # The early-access Catalog converter omits writable mounts. CRI-O provides this tmpfs.
-  TMPDIR: /dev/shm
   RHOAI_MCP_TRANSPORT: streamable-http
   RHOAI_MCP_HOST: 0.0.0.0
   RHOAI_MCP_PORT: '8000'
