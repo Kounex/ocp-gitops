@@ -3,3 +3,4 @@ kind: Kustomization
 
 resources:
   - gateway.yml
+  - mcp-extension.yml

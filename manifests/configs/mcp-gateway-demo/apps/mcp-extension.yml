@@ -1,0 +1,15 @@
+apiVersion: mcp.kuadrant.io/v1
+kind: MCPGatewayExtension
+metadata:
+  name: mcp-demo
+  namespace: mcp-demo
+  annotations:
+    argocd.argoproj.io/sync-wave: '160'
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: mcp-demo
+    namespace: mcp-demo
+    sectionName: mcp-https
+  httpRouteManagement: Enabled
