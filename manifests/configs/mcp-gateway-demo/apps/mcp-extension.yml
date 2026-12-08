@@ -6,6 +6,8 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: '160'
 spec:
+  caCertBundleRef:
+    name: mcp-demo-service-ca
   targetRef:
     group: gateway.networking.k8s.io
     kind: Gateway

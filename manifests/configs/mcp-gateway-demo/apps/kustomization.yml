@@ -4,3 +4,26 @@ kind: Kustomization
 resources:
   - gateway.yml
   - mcp-extension.yml
+  - openshift-mcp-registration.yml
+
+generatorOptions:
+  disableNameSuffixHash: true
+  annotations:
+    argocd.argoproj.io/sync-wave: '140'
+
+# Both objects contain the same public service CA. The MCP broker and Gateway
+# API use different resource types to reference a trust bundle.
+secretGenerator:
+  - name: mcp-demo-service-ca
+    namespace: mcp-demo
+    files:
+      - ca.crt=service-ca.pem
+    options:
+      labels:
+        mcp.kuadrant.io/secret: 'true'
+
+configMapGenerator:
+  - name: mcp-demo-backend-ca
+    namespace: openshift-lightspeed
+    files:
+      - ca.crt=service-ca.pem

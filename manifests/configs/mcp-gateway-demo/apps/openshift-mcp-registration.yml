@@ -1,0 +1,92 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-mcp-demo-to-openshift-mcp
+  namespace: openshift-lightspeed
+  annotations:
+    argocd.argoproj.io/sync-wave: '145'
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: openshift-mcp-server
+      app.kubernetes.io/managed-by: lightspeed-operator
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: mcp-demo
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: mcp-gateway
+              app.kubernetes.io/managed-by: mcp-gateway-controller
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: mcp-demo
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: mcp-demo
+      ports:
+        - protocol: TCP
+          port: 8443
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: openshift-mcp-server-mcp-demo
+  namespace: openshift-lightspeed
+  annotations:
+    argocd.argoproj.io/sync-wave: '145'
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: openshift-mcp-server
+  validation:
+    hostname: openshift-mcp-server.openshift-lightspeed.svc
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: mcp-demo-backend-ca
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: openshift-mcp-backend
+  namespace: openshift-lightspeed
+  annotations:
+    argocd.argoproj.io/sync-wave: '155'
+spec:
+  parentRefs:
+    - name: mcp-demo
+      namespace: mcp-demo
+      sectionName: openshift-mcp-backend
+  hostnames:
+    - mcp-demo-data-science-gateway-class.mcp-demo.svc
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp
+      backendRefs:
+        - name: openshift-mcp-server
+          port: 8443
+---
+apiVersion: mcp.kuadrant.io/v1
+kind: MCPServerRegistration
+metadata:
+  name: openshift-mcp
+  namespace: openshift-lightspeed
+  annotations:
+    argocd.argoproj.io/sync-wave: '160'
+spec:
+  prefix: openshift
+  category:
+    - openshift
+  hint: OpenShift cluster tools using the caller's OpenShift permissions.
+  path: /mcp
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: openshift-mcp-backend
