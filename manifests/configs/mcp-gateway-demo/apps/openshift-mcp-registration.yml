@@ -61,7 +61,7 @@ spec:
   parentRefs:
     - name: mcp-demo
       namespace: mcp-demo
-      sectionName: openshift-mcp-backend
+      sectionName: mcp-https
   hostnames:
     - mcp-demo-data-science-gateway-class.mcp-demo.svc
   rules:

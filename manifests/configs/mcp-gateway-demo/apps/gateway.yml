@@ -37,30 +37,20 @@ spec:
       name: mcp-demo-infrastructure
   listeners:
     - name: mcp-https
-      hostname: mcp-demo-data-science-gateway-class.mcp-demo.svc.cluster.local
-      protocol: HTTPS
-      port: 443
-      allowedRoutes:
-        namespaces:
-          from: Same
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - group: ""
-            kind: Secret
-            name: mcp-demo-serving-tls
-    - name: openshift-mcp-backend
-      # Use the short DNS name from the same service-serving certificate as
-      # a separate backend virtual host on the existing HTTPS port.
-      hostname: mcp-demo-data-science-gateway-class.mcp-demo.svc
+      # The client and backend DNS names must share the same TLS listener so
+      # Envoy can select the backend route when the MCP router changes authority.
       protocol: HTTPS
       port: 443
       allowedRoutes:
         namespaces:
           from: Selector
           selector:
-            matchLabels:
-              kubernetes.io/metadata.name: openshift-lightspeed
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values:
+                  - mcp-demo
+                  - openshift-lightspeed
       tls:
         mode: Terminate
         certificateRefs:

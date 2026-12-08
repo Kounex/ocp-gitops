@@ -8,6 +8,7 @@ metadata:
 spec:
   caCertBundleRef:
     name: mcp-demo-service-ca
+  publicHost: mcp-demo-data-science-gateway-class.mcp-demo.svc.cluster.local
   targetRef:
     group: gateway.networking.k8s.io
     kind: Gateway
