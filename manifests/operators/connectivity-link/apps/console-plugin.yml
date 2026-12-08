@@ -37,11 +37,12 @@ metadata:
   name: enable-connectivity-link-console-plugin
   namespace: openshift-operators
   annotations:
-    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook: Sync
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+    argocd.argoproj.io/sync-wave: '140'
 spec:
-  activeDeadlineSeconds: 240
-  backoffLimit: 4
+  activeDeadlineSeconds: 480
+  backoffLimit: 6
   template:
     spec:
       serviceAccountName: connectivity-link-console-plugin
