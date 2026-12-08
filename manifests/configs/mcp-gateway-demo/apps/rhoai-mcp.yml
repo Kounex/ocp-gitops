@@ -108,7 +108,8 @@ spec:
   source:
     type: ContainerImage
     containerImage:
-      ref: registry.redhat.io/rhoai/odh-rhoai-mcp-rhel9:rhoai-3.6-ea.2
+      # RHOAI MCP image listed by rhods-operator.3.6.0-ea.2.
+      ref: registry.redhat.io/rhoai/odh-rhoai-mcp-rhel9@sha256:add078eff3e3b8c8b81ee810979de100994cc9d94c9943df41012a8ed06e3697
   config:
     port: 8000
     path: /mcp
