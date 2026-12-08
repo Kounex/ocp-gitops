@@ -94,9 +94,6 @@ spec:
           requests:
             cpu: 100m
             memory: 1536Mi
-    guardrails:
-      toolResultInspection:
-        enabled: false
     introspectionEnabled: true
     maxIterations: 3
     storage:
