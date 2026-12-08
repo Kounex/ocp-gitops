@@ -18,7 +18,7 @@ data:
     source: MCP demo
     mcp_servers:
       - name: com.kounex/openshift-ai-mcp-demo
-        display_name: OpenShift AI MCP (demo)
+        displayName: OpenShift AI MCP (demo)
         provider: Red Hat
         version: 0.1.1
         description: OpenShift AI MCP server configured for the mcp-demo project. Use openshift-ai-mcp-live as the deployment name.
@@ -37,12 +37,6 @@ data:
           mcpPath: /mcp
           capabilities:
             requiresFileSystem: true
-          storage:
-            - path: /tmp
-              permissions: ReadWrite
-              source:
-                type: EmptyDir
-                emptyDir: {}
           prerequisites:
             serviceAccount:
               required: true
@@ -52,6 +46,8 @@ data:
                 keys:
                   - key: MODEL_CATALOG_CA_BUNDLE
                     envVarName: MODEL_CATALOG_CA_BUNDLE
+                  - key: TMPDIR
+                    envVarName: TMPDIR
                   - key: RHOAI_MCP_TRANSPORT
                     envVarName: RHOAI_MCP_TRANSPORT
                   - key: RHOAI_MCP_HOST
