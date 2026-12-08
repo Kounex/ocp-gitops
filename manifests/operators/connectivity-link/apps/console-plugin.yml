@@ -31,6 +31,31 @@ subjects:
     name: connectivity-link-console-plugin
     namespace: openshift-operators
 ---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: connectivity-link-console-plugin
+  namespace: openshift-operators
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [kuadrant-console-plugin]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: connectivity-link-console-plugin
+  namespace: openshift-operators
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: connectivity-link-console-plugin
+subjects:
+  - kind: ServiceAccount
+    name: connectivity-link-console-plugin
+    namespace: openshift-operators
+---
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -61,6 +86,11 @@ spec:
             - -ec
             - |
               oc --request-timeout=12s get consoleplugin kuadrant-console-plugin -o name
+              # OpenShift already projects its service CA into this pod.
+              oc --request-timeout=12s -n openshift-operators set env deployment/kuadrant-console-plugin \
+                --containers=kuadrant-console-plugin \
+                MCP_PROXY_CA_FILE=/var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt
+
               console_state="$(oc --request-timeout=12s get consoles.operator.openshift.io cluster \
                 -o go-template='{{.metadata.resourceVersion}}{{range .spec.plugins}}{{" "}}{{.}}{{end}}')"
               case " $console_state " in
