@@ -5,6 +5,7 @@ resources:
   - gateway.yml
   - mcp-extension.yml
   - openshift-mcp-registration.yml
+  - rhoai-mcp.yml
 
 generatorOptions:
   disableNameSuffixHash: true
