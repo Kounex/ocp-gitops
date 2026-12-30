@@ -1,0 +1,47 @@
+# Caps the CPU request of operator pods at 25m when they are created. The
+# operators ship with 100-250m each but use a few millicores, and the single
+# node has only 7.5 CPU to reserve. Limits stay as shipped. A policy rather than
+# Subscription resources, because most of these Deployments are owned by another
+# controller that would revert an edit. The AI pods have their own policy:
+# configs/openshift-ai/apps/cpu-reservations.yml.
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: operator-cpu-reservations
+spec:
+  failurePolicy: Ignore
+  reinvocationPolicy: IfNeeded
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - ''
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+        resources:
+          - pods
+  matchConditions:
+    - name: only-operator-namespaces
+      expression: object.metadata.namespace in ['openshift-operators', 'external-secrets-operator']
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: |-
+          Object{spec: Object.spec{containers:
+            object.spec.containers.filter(c,
+              has(c.resources) && has(c.resources.requests) &&
+              'cpu' in c.resources.requests &&
+              quantity(c.resources.requests['cpu']).compareTo(quantity('25m')) > 0
+            ).map(c, Object.spec.containers{
+              name: c.name,
+              resources: Object.spec.containers.resources{requests: {'cpu': '25m'}}
+            })
+          }}
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: operator-cpu-reservations
+spec:
+  policyName: operator-cpu-reservations
