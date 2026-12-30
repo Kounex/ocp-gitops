@@ -145,7 +145,10 @@ ExternalSecret shape with `ClusterSecretStore/doppler` and
 ## Operations
 
 - **Notifications:** Argo pushes to the workspace's ntfy topic when a sync
-  fails or an app turns Degraded/Missing (`manifests/configs/gitops/apps/notifications.yml`).
+  fails or an app has been Degraded/Missing for 10 minutes
+  (`manifests/configs/gitops/apps/notifications.yml`). The wait hides the short
+  "Degraded" of operator apps when an OLM catalog query times out. The GitOps
+  operator itself is not an Argo app, so a stuck update of it never pushes.
   Test a template (sends a real push): `o -n openshift-gitops exec deploy/openshift-gitops-notifications-controller -- argocd admin notifications template notify ntfy-health <app> --recipient ntfy`
 - **Cluster updates:** before an update take an etcd backup
   (`cluster-backup.sh` on the node, copy to `/root/ocp-backups/` on the host).
@@ -194,6 +197,19 @@ CPU-only OpenShift AI + Lightspeed showcase. Detail and reasons:
 - **OLM can deadlock on a replace chain** (seen with DevWorkspace 0.42 → 0.43
   → 1.0.0, 2026-10-22). The CSV status can be stale; read the `olm-operator`
   log for the CSV, then delete the stuck middle CSV.
+- **GitOps operator update stuck on the conversion webhook** (new CSV
+  `Pending`, InstallPlan `Failed` with "conversion webhook for ... ArgoCD
+  failed", seen with 1.22.8, 2026-12-22): an interrupted install leaves the
+  `argocds.argoproj.io` CRD pointing at `...-webhook-service`, which the running
+  operator's certificate does not cover, so every retry fails. Do not delete the
+  old CSV (that removes the webhook the install needs). Set the CRD's
+  `spec.conversion.webhook.clientConfig` to service
+  `openshift-gitops-operator-controller-manager-service` with `caBundle` =
+  `olmCAKey` from Secret `...-controller-manager-service-cert`, check
+  `o get argocds.v1alpha1.argoproj.io -A`, then resume the plan:
+  `o -n openshift-gitops-operator patch installplan <name> --subresource=status --type merge -p '{"status":{"phase":"Installing","startTime":"<now, UTC>"}}'`.
+  Check the node's free memory first: the install rewrites 28 CRDs, and on
+  2026-12-30 that pushed the node into memory thrashing.
 
 ## Not in Git
 <!-- [doc:not-in-git] -->
