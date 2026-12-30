@@ -38,8 +38,8 @@ before touching the VM. Read current versions live (`o get clusterversion`,
   subscriptions are `Automatic` within their channels.
 - **CPU budget:** 7.5 CPU allocatable. The scheduler counts **requests**, not
   usage. Check before adding workloads:
-  `oc describe node master-0 | grep -A5 "Allocated resources"` (6.4 of 7.5
-  requested, checked 2026-11-26). Keep requests small; limits can stay
+  `oc describe node master-0 | grep -A5 "Allocated resources"` (7.4 of 7.5
+  requested, checked 2026-12-30: effectively full, new pods may stay Pending). Keep requests small; limits can stay
   generous.
 - **Removing an app deletes it.** Workload apps (`manifests/apps/*`) carry the
   `resources-finalizer`: deleting the line in `manifests/apps/kustomization.yml`
