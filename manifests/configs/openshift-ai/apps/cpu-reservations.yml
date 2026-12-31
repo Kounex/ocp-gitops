@@ -1,4 +1,7 @@
 ---
+# Caps the CPU request of the AI demo pods at 10m when they are created. They sit
+# idle at a few millicores, and a cluster update needs 2 CPU of requests free.
+# Limits stay as shipped. Existing pods keep their request until recreated.
 apiVersion: admissionregistration.k8s.io/v1
 kind: MutatingAdmissionPolicy
 metadata:
@@ -8,7 +11,7 @@ metadata:
 spec:
   failurePolicy: Ignore
   matchConditions:
-    - expression: object.metadata.namespace in ['redhat-ods-applications', 'rhoai-model-registries'] || (object.metadata.namespace == 'openshift-ingress' && has(object.metadata.labels) && (('app' in object.metadata.labels && object.metadata.labels['app'] == 'kube-auth-proxy') || ('istio.io/rev' in object.metadata.labels && object.metadata.labels['istio.io/rev'] == 'openshift-gateway') || ('gateway.networking.k8s.io/gateway-name' in object.metadata.labels && object.metadata.labels['gateway.networking.k8s.io/gateway-name'] == 'data-science-gateway')))
+    - expression: object.metadata.namespace in ['redhat-ods-applications', 'rhoai-model-registries', 'mcp-demo'] || (object.metadata.namespace == 'openshift-ingress' && has(object.metadata.labels) && (('app' in object.metadata.labels && object.metadata.labels['app'] == 'kube-auth-proxy') || ('istio.io/rev' in object.metadata.labels && object.metadata.labels['istio.io/rev'] == 'openshift-gateway') || ('gateway.networking.k8s.io/gateway-name' in object.metadata.labels && object.metadata.labels['gateway.networking.k8s.io/gateway-name'] == 'data-science-gateway')))
       name: only-showcase-ai-infrastructure
   matchConstraints:
     resourceRules:
@@ -27,10 +30,10 @@ spec:
             object.spec.containers.filter(c,
               has(c.resources) && has(c.resources.requests) &&
               'cpu' in c.resources.requests &&
-              quantity(c.resources.requests['cpu']).compareTo(quantity('50m')) > 0
+              quantity(c.resources.requests['cpu']).compareTo(quantity('10m')) > 0
             ).map(c, Object.spec.containers{
               name: c.name,
-              resources: Object.spec.containers.resources{requests: {'cpu': '50m'}}
+              resources: Object.spec.containers.resources{requests: {'cpu': '10m'}}
             })
           }}
       patchType: ApplyConfiguration
