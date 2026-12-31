@@ -2,6 +2,9 @@
 # Caps the CPU request of the AI demo pods at 10m when they are created. They sit
 # idle at a few millicores, and a cluster update needs 2 CPU of requests free.
 # Limits stay as shipped. Existing pods keep their request until recreated.
+# The gateway pods (istiod, kube-auth-proxy, the two gateways) get 50m: they
+# autoscale at 70-80% of their request, so 10m would add replicas at a few
+# millicores of use.
 apiVersion: admissionregistration.k8s.io/v1
 kind: MutatingAdmissionPolicy
 metadata:
@@ -23,6 +26,9 @@ spec:
           - CREATE
         resources:
           - pods
+  variables:
+    - name: cap
+      expression: "object.metadata.namespace == 'openshift-ingress' || (has(object.metadata.labels) && 'gateway.networking.k8s.io/gateway-name' in object.metadata.labels) ? '50m' : '10m'"
   mutations:
     - applyConfiguration:
         expression: |-
@@ -30,10 +36,10 @@ spec:
             object.spec.containers.filter(c,
               has(c.resources) && has(c.resources.requests) &&
               'cpu' in c.resources.requests &&
-              quantity(c.resources.requests['cpu']).compareTo(quantity('10m')) > 0
+              quantity(c.resources.requests['cpu']).compareTo(quantity(variables.cap)) > 0
             ).map(c, Object.spec.containers{
               name: c.name,
-              resources: Object.spec.containers.resources{requests: {'cpu': '10m'}}
+              resources: Object.spec.containers.resources{requests: {'cpu': variables.cap}}
             })
           }}
       patchType: ApplyConfiguration
