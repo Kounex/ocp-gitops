@@ -34,9 +34,13 @@ The short rules are in `AGENTS.md` → "AI lab". The detail:
 ## CPU workarounds are policies
 
 MutatingAdmissionPolicy `showcase-ai-cpu-reservations` caps the CPU requests
-of AI pods (and of the data-science gateway pods in `openshift-ingress`) at
-creation, and `showcase-lightspeed-cpu-threads` limits Lightspeed's threads.
-Removing them pushes requests past the CPU budget on the next pod restart.
+of AI pods at creation: 10m in `redhat-ods-applications`,
+`rhoai-model-registries` and `mcp-demo`, 50m for the gateway pods (`istiod`,
+`kube-auth-proxy`, the data-science and `mcp-demo` gateways). Do not lower the
+50m: those pods autoscale at 70-80% of their request, and at 10m a few
+millicores of use added replicas (2026-12-31). MutatingAdmissionPolicy
+`showcase-lightspeed-cpu-threads` limits Lightspeed's threads.
+Removing either pushes requests past the CPU budget on the next pod restart.
 Subscriptions and OLSConfig also carry small requests.
 
 ## MLflow
